@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TUFF IMAGE GENERATOR OMFG</title>
+  <style>
+    body {
+      margin: 0;
+      background: #080808; /* Darker background */
+      color: #00ff41; /* Classic Matrix/Green Terminal color */
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+    }
+
+    h1 {
+      letter-spacing: 5px;
+      margin-bottom: 30px;
+      text-shadow: 0 0 10px #00ff41;
+    }
+
+    .container {
+      background: #111;
+      padding: 25px;
+      border-radius: 15px;
+      /* Changed shadow to Green */
+      box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    input[type="text"] {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #00ff41;
+      background: #000;
+      color: #00ff41;
+      width: 250px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      background: #00ff41;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #00cc33;
+      box-shadow: 0 0 15px #00ff41;
+    }
+
+    canvas {
+      margin-top: 30px;
+      max-width: 90%;
+      border-radius: 15px;
+      /* Changed canvas shadow to Green */
+      box-shadow: 0 0 40px rgba(0, 255, 65, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>TUFF IMAGE GENERATOR</h1>
+
+  <div class="container">
+    <input type="file" id="upload" accept="image/*">
+    <input type="text" id="textInput" placeholder="Enter TUFF text...">
+    <button id="downloadBtn">Download</button>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const upload = document.getElementById("upload");
+    const textInput = document.getElementById("textInput");
+    const canvas = document.getElementById("canvas");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const ctx = canvas.getContext("2d");
+
+    let currentImage = null;
+
+    function draw() {
+      if (!currentImage) return;
+
+      canvas.width = currentImage.width;
+      canvas.height = currentImage.height;
+
+      // Draw original image
+      ctx.drawImage(currentImage, 0, 0);
+
+      // Add a slight dark overlay to make text pop
+      ctx.fillStyle = "rgba(0,0,0,0.3)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const message = textInput.value.toUpperCase();
+      
+      // --- DYNAMIC FONT SCALING LOGIC ---
+      let fontSize = canvas.width / 10; // Start big
+      ctx.font = `bold ${fontSize}px Arial`;
+      
+      // Reduce font size if text is wider than 90% of the image
+      const maxWidth = canvas.width * 0.9;
+      while (ctx.measureText(message).width > maxWidth && fontSize > 10) {
+        fontSize -= 2;
+        ctx.font = `bold ${fontSize}px Arial`;
+      }
+
+      // --- THE GREEN GLOW ---
+      ctx.fillStyle = "white";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      // Shadow settings for the glow
+      ctx.shadowColor = "#00ff41"; 
+      ctx.shadowBlur = 25;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+
+      // Draw text
+      ctx.fillText(message, canvas.width / 2, canvas.height * 0.85);
+      
+      // Double up the fill for extra brightness
+      ctx.shadowBlur = 0; // Turn off shadow for second pass to keep text crisp
+      ctx.fillText(message, canvas.width / 2, canvas.height * 0.85);
+    }
+
+    upload.addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.src = e.target.result;
+        img.onload = () => {
+          currentImage = img;
+          draw();
+        };
+      };
+      reader.readAsDataURL(file);
+    });
+
+    textInput.addEventListener("input", draw);
+
+    downloadBtn.addEventListener("click", () => {
+      if (!currentImage) return;
+      const link = document.createElement("a");
+      link.download = "tuff-green-edit.png";
+      link.href = canvas.toDataURL();
+      link.click();
+    });
+  </script>
+</body>
+</html>
